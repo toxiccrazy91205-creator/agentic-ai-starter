@@ -1,0 +1,414 @@
+{% extends "core/base.html" %}
+
+{% block title %}{{ run.title }} | Agentic NIM Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    @media (min-width: 900px) {
+        .detail-grid {
+            grid-template-columns: 350px 1fr;
+        }
+    }
+
+    .meta-item {
+        margin-bottom: 1.25rem;
+    }
+
+    .meta-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 4px;
+        display: block;
+    }
+
+    .meta-val {
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+
+    /* Terminal Console */
+    .terminal-window {
+        background-color: var(--terminal-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--rounded-md);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+        box-shadow: none;
+    }
+
+    .terminal-header {
+        background: rgba(255, 255, 255, 0.03);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .terminal-dots {
+        display: flex;
+        gap: 6px;
+    }
+
+    .terminal-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+
+    .terminal-dot.red { background-color: #ef4444; }
+    .terminal-dot.yellow { background-color: #f59e0b; }
+    .terminal-dot.green { background-color: #10b981; }
+
+    .terminal-title {
+        font-family: 'Fira Code', monospace;
+        font-size: 0.8rem;
+        color: var(--text-muted-soft);
+        margin-left: 10px;
+    }
+
+    .terminal-body {
+        font-family: 'Fira Code', monospace;
+        font-size: 0.85rem;
+        padding: 1.5rem;
+        height: 350px;
+        overflow-y: auto;
+        color: #a4d4c5; /* Mint green text */
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .log-line {
+        line-height: 1.4;
+    }
+
+    .log-time {
+        color: var(--brand-peach);
+        margin-right: 8px;
+    }
+
+    .log-level {
+        font-weight: 600;
+        margin-right: 8px;
+    }
+
+    .log-level.INFO { color: var(--brand-mint); }
+    .log-level.WARNING { color: var(--brand-ochre); }
+    .log-level.ERROR { color: var(--brand-pink); }
+
+    /* Report Content Markdown Styling */
+    .report-container {
+        font-size: 1rem;
+        line-height: 1.6;
+        color: var(--text-main);
+    }
+
+    .report-container h1, .report-container h2, .report-container h3, .report-container h4 {
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+        font-weight: 500;
+        letter-spacing: -0.5px;
+        color: var(--primary);
+    }
+
+    .report-container h1 { font-size: 1.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: 6px; }
+    .report-container h2 { font-size: 1.4rem; }
+    .report-container h3 { font-size: 1.15rem; }
+
+    .report-container p {
+        margin-bottom: 1rem;
+    }
+
+    .report-container ul, .report-container ol {
+        margin-bottom: 1rem;
+        padding-left: 1.5rem;
+    }
+
+    .report-container li {
+        margin-bottom: 4px;
+    }
+
+    .report-container code {
+        font-family: 'Fira Code', monospace;
+        background: var(--surface-soft);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.9rem;
+    }
+
+    .report-container pre {
+        background: var(--surface-soft);
+        border: 1px solid var(--border-color);
+        padding: 1rem;
+        border-radius: var(--rounded-md);
+        overflow-x: auto;
+        margin-bottom: 1rem;
+    }
+
+    .report-container pre code {
+        background: transparent;
+        padding: 0;
+    }
+
+    .report-container blockquote {
+        border-left: 4px solid var(--brand-pink);
+        background: var(--surface-soft);
+        padding: 10px 18px;
+        margin-bottom: 1rem;
+        font-style: italic;
+    }
+
+    .report-container table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 1rem;
+    }
+
+    .report-container th, .report-container td {
+        padding: 10px 14px;
+        border: 1px solid var(--border-color);
+    }
+
+    .report-container th {
+        background: var(--surface-soft);
+        font-weight: 600;
+    }
+
+    /* Badges */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: var(--rounded-pill);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-badge.completed {
+        background: rgba(34, 197, 94, 0.1);
+        color: #15803d;
+    }
+
+    .status-badge.failed {
+        background: rgba(239, 77, 139, 0.1);
+        color: #c91e5a;
+    }
+
+    .status-badge.running {
+        background: rgba(184, 164, 237, 0.15);
+        color: #5b21b6;
+    }
+
+    .status-badge.pending {
+        background: rgba(232, 185, 74, 0.15);
+        color: #854d0e;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem;">
+    <div>
+        <a href="{% url 'past_runs' %}" style="color: var(--text-muted); text-decoration: none; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+            <i class="fa-solid fa-arrow-left"></i> Back to History
+        </a>
+        <h1 class="page-title" style="margin-bottom: 0;">{{ run.title }}</h1>
+    </div>
+    
+    <div>
+        <span id="header-status-badge" class="status-badge {{ run.status|lower }}">
+            {% if run.status == 'RUNNING' or run.status == 'PENDING' %}
+                <i class="fa-solid fa-spinner fa-spin"></i>
+            {% endif %}
+            {{ run.get_status_display }}
+        </span>
+    </div>
+</div>
+
+<div class="detail-grid">
+    
+    <!-- Left Column: Inputs & Stats -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <div class="glass-card" style="padding: 1.5rem;">
+            <h4 style="font-weight: 600; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">Run Details</h4>
+            
+            <div class="meta-item">
+                <span class="meta-label">Agent Blueprint</span>
+                <span class="meta-val">{{ run.get_agent_type_display }}</span>
+            </div>
+            
+            <div class="meta-item">
+                <span class="meta-label">Created At</span>
+                <span class="meta-val">{{ run.created_at|date:"Y-m-d H:i:s" }}</span>
+            </div>
+            
+            <div class="meta-item">
+                <span class="meta-label">Last Updated</span>
+                <span id="run-updated" class="meta-val">{{ run.updated_at|date:"Y-m-d H:i:s" }}</span>
+            </div>
+        </div>
+
+        <div class="glass-card" style="padding: 1.5rem;">
+            <h4 style="font-weight: 600; margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">Input Configuration</h4>
+            <pre style="font-family: 'Fira Code', monospace; font-size: 0.8rem; background: var(--surface-soft); padding: 12px; border-radius: var(--rounded-md); overflow-x: auto; max-height: 250px; border: 1px solid var(--border-color);">{{ input_params_pretty }}</pre>
+        </div>
+
+    </div>
+
+    <!-- Right Column: Live Console & Report -->
+    <div>
+        
+        <!-- Live Terminal Window -->
+        <div class="terminal-window">
+            <div class="terminal-header">
+                <div class="terminal-dots">
+                    <div class="terminal-dot red"></div>
+                    <div class="terminal-dot yellow"></div>
+                    <div class="terminal-dot green"></div>
+                </div>
+                <div class="terminal-title">agent-pipeline@runner:~$ tail -f execution.log</div>
+            </div>
+            <div class="terminal-body" id="terminal-body">
+                {% for log in run.logs.all %}
+                    <div class="log-line">
+                        <span class="log-time">{{ log.timestamp|date:"H:i:s" }}</span>
+                        <span class="log-level {{ log.level }}">[{{ log.level }}]</span>
+                        <span>{{ log.message }}</span>
+                    </div>
+                {% empty %}
+                    <div class="log-line" id="empty-logs-msg" style="color: var(--text-muted);">Awaiting pipeline initialization...</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Synthesized Report Section -->
+        <div class="glass-card" id="report-card" style="display: {% if run.output_report %}block{% else %}none{% endif %};">
+            <h3 style="font-weight: 500; font-size: 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; letter-spacing: -0.5px;">
+                <span>
+                    <i class="fa-solid fa-file-invoice" style="color: var(--brand-pink); margin-right: 8px;"></i>
+                    Synthesized Output Report
+                </span>
+                <button class="btn btn-secondary" onclick="copyReport()" style="padding: 6px 12px; font-size: 0.8rem; height: 32px;">
+                    <i class="fa-solid fa-copy"></i> Copy Raw Markdown
+                </button>
+            </h3>
+            
+            <div id="report-content" class="report-container">
+                <!-- Rendered Markdown goes here -->
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Marked JS for Client-Side Markdown Rendering -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<script>
+    const runId = "{{ run.id }}";
+    let isFinished = {% if run.status == 'COMPLETED' or run.status == 'FAILED' %}true{% else %}false{% endif %};
+    const terminalBody = document.getElementById("terminal-body");
+    const reportCard = document.getElementById("report-card");
+    const reportContent = document.getElementById("report-content");
+    const headerBadge = document.getElementById("header-status-badge");
+    const lastUpdatedVal = document.getElementById("run-updated");
+    
+    let rawMarkdown = "";
+
+    // Auto-scroll terminal to bottom
+    function scrollTerminal() {
+        terminalBody.scrollTop = terminalBody.scrollHeight;
+    }
+
+    // Copy raw markdown to clipboard
+    function copyReport() {
+        navigator.clipboard.writeText(rawMarkdown).then(() => {
+            alert("Raw markdown copied to clipboard!");
+        });
+    }
+
+    // Render report if markdown exists
+    function renderReport(md) {
+        if (md && md.trim() !== "") {
+            rawMarkdown = md;
+            reportContent.innerHTML = marked.parse(md);
+            reportCard.style.display = "block";
+        }
+    }
+
+    // Polling logic
+    function pollLogs() {
+        if (isFinished) return;
+
+        fetch(`/run/${runId}/logs/`)
+            .then(res => res.json())
+            .then(data => {
+                // Update terminal logs
+                if (data.logs.length > 0) {
+                    const emptyMsg = document.getElementById("empty-logs-msg");
+                    if (emptyMsg) emptyMsg.remove();
+
+                    terminalBody.innerHTML = "";
+                    data.logs.forEach(log => {
+                        const line = document.createElement("div");
+                        line.className = "log-line";
+                        line.innerHTML = `
+                            <span class="log-time">${log.timestamp}</span>
+                            <span class="log-level ${log.level}">[${log.level}]</span>
+                            <span>${log.message}</span>
+                        `;
+                        terminalBody.appendChild(line);
+                    });
+                    scrollTerminal();
+                }
+
+                // Update Status Badge
+                headerBadge.className = `status-badge ${data.status.toLowerCase()}`;
+                let spinner = (data.status === 'RUNNING' || data.status === 'PENDING') ? '<i class="fa-solid fa-spinner fa-spin"></i> ' : '';
+                headerBadge.innerHTML = spinner + data.status;
+
+                // Check finish
+                if (data.status === 'COMPLETED' || data.status === 'FAILED') {
+                    isFinished = true;
+                    if (data.status === 'COMPLETED') {
+                        renderReport(data.output_report);
+                    }
+                }
+            })
+            .catch(err => console.error("Error polling logs:", err));
+    }
+
+    // Scroll immediately on load
+    scrollTerminal();
+
+    // Initial render if already finished
+    {% if run.output_report %}
+        renderReport(`{{ run.output_report|escapejs }}`);
+    {% endif %}
+
+    // Poll every 1.5s if not finished
+    if (!isFinished) {
+        const intervalId = setInterval(() => {
+            pollLogs();
+            if (isFinished) {
+                clearInterval(intervalId);
+            }
+        }, 1500);
+    }
+</script>
+{% endblock %}

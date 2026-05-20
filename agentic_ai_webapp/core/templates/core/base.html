@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Agentic NIM Portal{% endblock %}</title>
+    <!-- Google Fonts: Inter & Fira Code -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Clay.com Colors */
+            --background: #fffaf0; /* Cream-tinted canvas */
+            --primary: #0a0a0a;    /* Near-black ink */
+            
+            --brand-pink: #ff4d8b;
+            --brand-teal: #1a3a3a;
+            --brand-lavender: #b8a4ed;
+            --brand-peach: #ffb084;
+            --brand-ochre: #e8b94a;
+            --brand-mint: #a4d4c5;
+            
+            --surface-soft: #faf5e8;  /* Sidebar & footer cream background */
+            --surface-card: #f5f0e0;  /* Cream feature cards */
+            --surface-strong: #ebe6d6;
+            --surface-dark: #0a1a1a;   /* Dark teal-tinted for terminal window */
+            
+            --hairline: #e5e5e5;
+            
+            --text-main: #0a0a0a;
+            --text-muted: #6a6a6a;
+            --text-muted-soft: #9a9a9a;
+            --on-primary: #ffffff;
+            
+            --border-color: #e5e5e5;
+            --terminal-bg: #0a1a1a;
+            
+            /* Shapes */
+            --rounded-xs: 6px;
+            --rounded-sm: 8px;
+            --rounded-md: 12px;
+            --rounded-lg: 16px;
+            --rounded-xl: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            background-color: var(--surface-soft);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 2.5rem 1.5rem;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 3rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            font-size: 1.5rem;
+            color: var(--primary);
+            background: transparent;
+            font-weight: 800;
+        }
+
+        .logo-text {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 500;
+            color: var(--primary);
+            letter-spacing: -1px; /* Rounded display typeface simulation */
+        }
+
+        .logo-text span {
+            color: var(--brand-pink);
+            font-weight: 600;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: var(--rounded-md);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .nav-item a:hover {
+            color: var(--text-main);
+            background: rgba(0, 0, 0, 0.02);
+        }
+
+        .nav-item.active a {
+            background-color: #ffffff;
+            border-color: var(--border-color);
+            color: var(--text-main);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .nav-item.active a i {
+            color: var(--brand-pink);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+        }
+
+        .nim-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 10px 14px;
+            border-radius: var(--rounded-md);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .nim-badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--text-muted-soft);
+        }
+
+        .nim-badge.active .dot {
+            background-color: var(--brand-mint);
+            box-shadow: 0 0 6px var(--brand-mint);
+        }
+
+        /* Main Content Panel */
+        .main-content {
+            margin-left: 280px;
+            flex-grow: 1;
+            padding: 4rem 3.5rem;
+            max-width: 1280px;
+            width: calc(100% - 280px);
+        }
+
+        .page-header {
+            margin-bottom: 2.5rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 500;
+            letter-spacing: -1.5px;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .page-desc {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* Cards Utility (Styled as product-mockup-card or cream-card) */
+        .glass-card {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--rounded-lg);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: none; /* Clay uses no heavy shadows */
+            transition: border-color 0.2s ease;
+        }
+
+        /* Forms Styling */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: var(--background);
+            border: 1px solid var(--border-color);
+            border-radius: var(--rounded-md);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-control::placeholder {
+            color: var(--text-muted-soft);
+        }
+
+        .form-help {
+            display: block;
+            margin-top: 6px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Clay Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 20px;
+            height: 44px;
+            border-radius: var(--rounded-md);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--on-primary);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background-color: var(--background);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--surface-soft);
+        }
+
+        /* Alert notifications */
+        .django-messages {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .django-message {
+            padding: 14px 20px;
+            border-radius: var(--rounded-md);
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .django-message.success {
+            background-color: rgba(34, 197, 94, 0.08);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            color: #15803d;
+        }
+
+        .django-message.error {
+            background-color: rgba(239, 110, 90, 0.08);
+            border: 1px solid rgba(239, 110, 90, 0.2);
+            color: #b91c1c;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Sidebar navigation -->
+    <nav class="sidebar">
+        <a href="{% url 'dashboard' %}" class="logo-container">
+            <i class="fa-solid logo-icon fa-microchip"></i>
+            <div class="logo-text">Agentic<span>NIM</span></div>
+        </a>
+
+        <ul class="nav-list">
+            <li class="nav-item {% if active_tab == 'dashboard' %}active{% endif %}">
+                <a href="{% url 'dashboard' %}">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item {% if active_tab == 'run_agent' %}active{% endif %}">
+                <a href="{% url 'run_agent' %}">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Run Agents</span>
+                </a>
+            </li>
+            <li class="nav-item {% if active_tab == 'past_runs' %}active{% endif %}">
+                <a href="{% url 'past_runs' %}">
+                    <i class="fa-solid fa-history"></i>
+                    <span>Agent History</span>
+                </a>
+            </li>
+            <li class="nav-item {% if active_tab == 'settings' %}active{% endif %}">
+                <a href="{% url 'settings' %}">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>API Settings</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            {% block nim_status_badge %}
+            <div class="nim-badge {% if nim_configured %}active{% endif %}">
+                <div class="dot"></div>
+                <span>NVIDIA NIM: {% if nim_configured %}Connected{% else %}Sandbox{% endif %}</span>
+            </div>
+            {% endblock %}
+        </div>
+    </nav>
+
+    <!-- Main Content Panel -->
+    <main class="main-content">
+        {% if messages %}
+            <ul class="django-messages">
+                {% for message in messages %}
+                    <li class="django-message {{ message.tags }}">
+                        <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}"></i>
+                        <span>{{ message }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

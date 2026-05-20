@@ -1,0 +1,302 @@
+{% extends "core/base.html" %}
+
+{% block title %}Dashboard | Agentic NIM Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    /* Clay Saturated Feature Cards */
+    .stat-card {
+        padding: 2rem;
+        border-radius: var(--rounded-xl); /* 24px */
+        border: none;
+        box-shadow: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+        min-height: 160px;
+    }
+
+    .stat-card.total {
+        background-color: var(--brand-peach);
+        color: var(--primary);
+    }
+
+    .stat-card.active {
+        background-color: var(--brand-lavender);
+        color: var(--primary);
+    }
+
+    .stat-card.completed {
+        background-color: var(--brand-teal);
+        color: var(--on-primary);
+    }
+
+    .stat-card.failed {
+        background-color: var(--brand-pink);
+        color: var(--on-primary);
+    }
+
+    .stat-num {
+        font-size: 3rem;
+        font-weight: 500;
+        letter-spacing: -2px;
+        line-height: 1.1;
+        margin-bottom: 12px;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        opacity: 0.85;
+    }
+
+    .stat-icon {
+        position: absolute;
+        right: 1.5rem;
+        bottom: 1.5rem;
+        font-size: 2.2rem;
+        opacity: 0.2;
+    }
+
+    .stat-card.completed .stat-icon,
+    .stat-card.failed .stat-icon {
+        opacity: 0.25;
+    }
+
+    /* Sandbox warning */
+    .sandbox-warning {
+        background-color: var(--surface-soft);
+        border: 1px solid var(--brand-peach);
+        border-radius: var(--rounded-lg);
+        padding: 1.5rem 2rem;
+        margin-bottom: 2.5rem;
+    }
+
+    /* Recent Table Styles */
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        margin-top: 1rem;
+    }
+
+    .table th, .table td {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 0.95rem;
+    }
+
+    .table th {
+        color: var(--text-muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+    }
+
+    .table tbody tr {
+        transition: background-color 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+        background: rgba(0, 0, 0, 0.01);
+    }
+
+    /* Badges */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: var(--rounded-pill);
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-badge.completed {
+        background: rgba(34, 197, 94, 0.1);
+        color: #15803d;
+    }
+
+    .status-badge.failed {
+        background: rgba(239, 77, 139, 0.1);
+        color: #c91e5a;
+    }
+
+    .status-badge.running {
+        background: rgba(184, 164, 237, 0.15);
+        color: #5b21b6;
+    }
+
+    .status-badge.pending {
+        background: rgba(232, 185, 74, 0.15);
+        color: #854d0e;
+    }
+
+    .agent-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: var(--rounded-sm);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--background);
+        color: var(--text-muted);
+        margin-right: 10px;
+    }
+
+    .agent-icon.research {
+        background: rgba(164, 212, 197, 0.2);
+        color: #115e59;
+    }
+
+    .agent-icon.seo {
+        background: rgba(255, 176, 132, 0.2);
+        color: #9a3412;
+    }
+
+    .agent-icon.competitor {
+        background: rgba(184, 164, 237, 0.2);
+        color: #5b21b6;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 1rem;
+        color: var(--text-muted);
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1.5rem;
+        color: var(--brand-peach);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Agent Control Dashboard</h1>
+    <p class="page-desc">Orchestrate research, SEO compilation, and competitor monitoring driven by NVIDIA NIM.</p>
+</div>
+
+<!-- Stats Indicators -->
+<div class="stats-grid">
+    <div class="stat-card total">
+        <div class="stat-num">{{ total_runs }}</div>
+        <div class="stat-label">Total Runs</div>
+        <i class="fa-solid fa-microchip stat-icon"></i>
+    </div>
+    <div class="stat-card active">
+        <div class="stat-num">{{ running_runs }}</div>
+        <div class="stat-label">Active / Queue</div>
+        <i class="fa-solid fa-spinner fa-spin stat-icon" style="animation-duration: 4s;"></i>
+    </div>
+    <div class="stat-card completed">
+        <div class="stat-num">{{ completed_runs }}</div>
+        <div class="stat-label">Completed</div>
+        <i class="fa-solid fa-circle-check stat-icon"></i>
+    </div>
+    <div class="stat-card failed">
+        <div class="stat-num">{{ failed_runs }}</div>
+        <div class="stat-label">Failed</div>
+        <i class="fa-solid fa-circle-exclamation stat-icon"></i>
+    </div>
+</div>
+
+<!-- Sandbox Warning -->
+{% if not nim_configured %}
+<div class="sandbox-warning">
+    <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <i class="fa-solid fa-triangle-exclamation" style="color: var(--brand-ochre); font-size: 1.5rem; margin-top: 2px;"></i>
+        <div>
+            <h4 style="font-weight: 600; margin-bottom: 6px; color: var(--primary);">Simulated Sandbox Active</h4>
+            <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;">
+                You haven't configured an NVIDIA NIM API Key yet. The agent loops will run in simulated sandbox mode with pre-baked outputs to demonstrate workflows. Paste your key in <a href="{% url 'settings' %}" style="color: var(--primary); font-weight: 600; text-decoration: underline;">API Settings</a> to enable live NVIDIA NIM inference.
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Agent Runs -->
+<div class="glass-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3 style="font-weight: 500; font-size: 1.25rem; letter-spacing: -0.5px;">Recent Executions</h3>
+        <a href="{% url 'run_agent' %}" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem; height: 36px;">
+            <i class="fa-solid fa-plus"></i> New Execution
+        </a>
+    </div>
+
+    {% if recent_runs %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Agent Blueprint</th>
+                        <th>Run Title</th>
+                        <th>Status</th>
+                        <th>Started</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for run in recent_runs %}
+                        <tr>
+                            <td>
+                                {% if run.agent_type == 'RESEARCH_AGENT' %}
+                                    <span class="agent-icon research"><i class="fa-solid fa-search"></i></span>
+                                    <strong>Research</strong>
+                                {% elif run.agent_type == 'SEO_CONTENT_WRITER' %}
+                                    <span class="agent-icon seo"><i class="fa-solid fa-pen-nib"></i></span>
+                                    <strong>SEO Writer</strong>
+                                {% elif run.agent_type == 'COMPETITOR_ANALYST' %}
+                                    <span class="agent-icon competitor"><i class="fa-solid fa-eye"></i></span>
+                                    <strong>Intel Agent</strong>
+                                {% endif %}
+                            </td>
+                            <td>{{ run.title }}</td>
+                            <td>
+                                <span class="status-badge {{ run.status|lower }}">
+                                    {% if run.status == 'RUNNING' %}
+                                        <i class="fa-solid fa-spinner fa-spin"></i>
+                                    {% endif %}
+                                    {{ run.get_status_display }}
+                                </span>
+                            </td>
+                            <td style="color: var(--text-muted); font-size: 0.9rem;">{{ run.created_at|date:"M d, Y H:i" }}</td>
+                            <td>
+                                <a href="{% url 'run_detail' run.id %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem; height: 32px;">
+                                    <i class="fa-solid fa-eye"></i> View Run
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-box-open"></i>
+            <p style="font-weight: 500; font-size: 1rem; margin-bottom: 6px;">No agent executions found</p>
+            <p style="font-size: 0.9rem;">Start your first AI workflow using the "New Execution" button above.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

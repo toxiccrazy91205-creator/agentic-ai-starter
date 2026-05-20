@@ -1,0 +1,537 @@
+{% extends "core/base.html" %}
+
+{% block title %}Execute Agents | Agentic NIM Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tabs-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 2rem;
+        padding: 4px;
+        max-width: 100%;
+    }
+
+    /* Clay Category Tabs */
+    .tab-btn {
+        padding: 8px 16px;
+        border-radius: var(--rounded-pill);
+        cursor: pointer;
+        font-weight: 500;
+        font-size: 0.85rem;
+        text-align: center;
+        transition: all 0.15s ease;
+        color: var(--text-muted);
+        background: transparent;
+        border: 1px solid transparent;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .tab-btn:hover {
+        color: var(--text-main);
+    }
+
+    .tab-btn.active {
+        background-color: #ffffff;
+        color: var(--text-main);
+        border-color: var(--border-color);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .agent-form-container {
+        display: none;
+    }
+
+    .agent-form-container.active {
+        display: block;
+        animation: slideUp 0.25s ease-out;
+    }
+
+    /* Clay style info banners inside forms */
+    .agent-banner {
+        padding: 1.5rem 2rem;
+        border-radius: var(--rounded-lg);
+        margin-bottom: 2rem;
+        color: var(--primary);
+    }
+
+    .agent-banner.research {
+        background-color: var(--brand-mint);
+    }
+
+    .agent-banner.seo {
+        background-color: var(--brand-peach);
+    }
+
+    .agent-banner.competitor {
+        background-color: var(--brand-lavender);
+    }
+
+    .agent-banner.support {
+        background-color: #e2f0fd;
+    }
+
+    .agent-banner.ecom {
+        background-color: #fef1db;
+    }
+
+    .agent-banner.job {
+        background-color: #e8f5e9;
+    }
+
+    .agent-banner.lead {
+        background-color: #f3e5f5;
+    }
+
+    .agent-banner.outreach {
+        background-color: #efebe9;
+    }
+
+    .agent-banner.estate {
+        background-color: #e0f2f1;
+    }
+
+    .agent-banner.listening {
+        background-color: #fce4ec;
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Execute Agent Blueprints</h1>
+    <p class="page-desc">Select an autonomous agent workflow, input your parameters, and start execution in the background.</p>
+</div>
+
+<!-- Tabs Navigation -->
+<div class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab(event, 'research')">
+        <i class="fa-solid fa-search"></i> Research
+    </button>
+    <button class="tab-btn" onclick="switchTab(event, 'seo')">
+        <i class="fa-solid fa-pen-nib"></i> SEO Writer
+    </button>
+    <button class="tab-btn" onclick="switchTab(event, 'competitor')">
+        <i class="fa-solid fa-eye"></i> Competitor Intel
+    </button>
+    <button class="tab-btn" onclick="switchTab(event, 'support')">
+        <i class="fa-solid fa-headset"></i> Support
+    </button>
+    <button class="tab-btn" onclick="switchTab(event, 'ecom')">
+        <i class="fa-solid fa-cart-shopping"></i> E-commerce
+    </button>
+    <button class="tab-btn" onclick="switchTab(event, 'job')">
+        <i class="fa-solid fa-briefcase"></i> Job Hunt
+    </button>
+    <button class="tab-btn" onclick="switchTab(event, 'lead')">
+        <i class="fa-solid fa-user-plus"></i> Lead Gen
+    </button>
+    <button class="tab-btn" onclick="switchTab(event, 'outreach')">
+        <i class="fa-solid fa-envelope"></i> Outreach
+    </button>
+    <button class="tab-btn" onclick="switchTab(event, 'estate')">
+        <i class="fa-solid fa-house"></i> Real Estate
+    </button>
+    <button class="tab-btn" onclick="switchTab(event, 'listening')">
+        <i class="fa-solid fa-ear-listen"></i> Social Listen
+    </button>
+</div>
+
+<!-- Forms Container -->
+<div class="glass-card">
+    
+    <!-- 1. Research Agent Form -->
+    <div id="research-form" class="agent-form-container active">
+        <div class="agent-banner research">
+            <h3 style="font-weight: 500; font-size: 1.25rem; letter-spacing: -0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-search"></i> Research Agent Blueprint
+            </h3>
+            <p style="font-size: 0.9rem; opacity: 0.85; line-height: 1.5;">
+                Performs citation-first web searches, crawls target URLs, extracts factual claims, and synthesizes a comprehensive markdown report.
+            </p>
+        </div>
+        
+        <form method="POST" action="{% url 'run_agent' %}">
+            {% csrf_token %}
+            <input type="hidden" name="agent_type" value="RESEARCH_AGENT">
+            
+            <div class="form-group">
+                <label class="form-label" for="research_topic">Research Topic / Question</label>
+                <input type="text" class="form-control" id="research_topic" name="research_topic" required 
+                       placeholder="e.g. Current trends in Model Context Protocol (MCP)">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="research_context">Context / Specific Instructions (Optional)</label>
+                <textarea class="form-control" id="research_context" name="research_context" rows="4" 
+                          placeholder="e.g. Focus on SDK support for Python and TypeScript. Identify standard open-source servers."></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-play"></i> Initialize Agent
+            </button>
+        </form>
+    </div>
+
+    <!-- 2. SEO Writer Form -->
+    <div id="seo-form" class="agent-form-container">
+        <div class="agent-banner seo">
+            <h3 style="font-weight: 500; font-size: 1.25rem; letter-spacing: -0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-pen-nib"></i> SEO Content Writer Blueprint
+            </h3>
+            <p style="font-size: 0.9rem; opacity: 0.85; line-height: 1.5;">
+                Generates search outlines, analyzes web articles for keyword context, and drafts a fully-fleshed SEO blog post.
+            </p>
+        </div>
+        
+        <form method="POST" action="{% url 'run_agent' %}">
+            {% csrf_token %}
+            <input type="hidden" name="agent_type" value="SEO_CONTENT_WRITER">
+            
+            <div class="form-group">
+                <label class="form-label" for="seo_description">Article Description / Title Idea</label>
+                <input type="text" class="form-control" id="seo_description" name="seo_description" required 
+                       placeholder="e.g. A comprehensive guide on setting up Docker containers for Django Webapps">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="seo_keywords">Target Keywords (comma-separated)</label>
+                <input type="text" class="form-control" id="seo_keywords" name="seo_keywords" required 
+                       placeholder="e.g. django docker setup, dockerize django app, django deployment tutorial">
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-play"></i> Initialize Agent
+            </button>
+        </form>
+    </div>
+
+    <!-- 3. Competitor Intel Form -->
+    <div id="competitor-form" class="agent-form-container">
+        <div class="agent-banner competitor">
+            <h3 style="font-weight: 500; font-size: 1.25rem; letter-spacing: -0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-eye"></i> Competitor Intelligence Agent Blueprint
+            </h3>
+            <p style="font-size: 0.9rem; opacity: 0.85; line-height: 1.5;">
+                Crawls a competitor's website, extracts their product catalog, positioning, pricing details, and lists strengths and weaknesses.
+            </p>
+        </div>
+        
+        <form method="POST" action="{% url 'run_agent' %}">
+            {% csrf_token %}
+            <input type="hidden" name="agent_type" value="COMPETITOR_ANALYST">
+            
+            <div class="form-group">
+                <label class="form-label" for="competitor_name">Competitor Name</label>
+                <input type="text" class="form-control" id="competitor_name" name="competitor_name" required 
+                       placeholder="e.g. OpenAI">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="competitor_url">Competitor Homepage URL</label>
+                <input type="url" class="form-control" id="competitor_url" name="competitor_url" required 
+                       placeholder="e.g. https://openai.com">
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-play"></i> Initialize Agent
+            </button>
+        </form>
+    </div>
+
+    <!-- 4. Customer Support Form -->
+    <div id="support-form" class="agent-form-container">
+        <div class="agent-banner support">
+            <h3 style="font-weight: 500; font-size: 1.25rem; letter-spacing: -0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-headset"></i> Customer Support Agent Blueprint
+            </h3>
+            <p style="font-size: 0.9rem; opacity: 0.85; line-height: 1.5;">
+                Triages and classifies support tickets by urgency/sentiment, retrieves relevant FAQ knowledge, and drafts a structured customer reply.
+            </p>
+        </div>
+        
+        <form method="POST" action="{% url 'run_agent' %}">
+            {% csrf_token %}
+            <input type="hidden" name="agent_type" value="CUSTOMER_SUPPORT_AGENT">
+            
+            <div class="form-group">
+                <label class="form-label" for="support_ticket">Incoming Support Ticket / Message</label>
+                <textarea class="form-control" id="support_ticket" name="support_ticket" rows="4" required
+                          placeholder="e.g. I was charged twice for my subscription this month. Please issue a refund immediately."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="support_faq">FAQ / Knowledge Base Content (Optional)</label>
+                <textarea class="form-control" id="support_faq" name="support_faq" rows="4" 
+                          placeholder="e.g. Refund Policy: All requests must be processed within 14 days. Double charges are auto-refunded within 3-5 days."></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-play"></i> Initialize Agent
+            </button>
+        </form>
+    </div>
+
+    <!-- 5. E-commerce Monitor Form -->
+    <div id="ecom-form" class="agent-form-container">
+        <div class="agent-banner ecom">
+            <h3 style="font-weight: 500; font-size: 1.25rem; letter-spacing: -0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-cart-shopping"></i> E-commerce Monitor Agent Blueprint
+            </h3>
+            <p style="font-size: 0.9rem; opacity: 0.85; line-height: 1.5;">
+                Watches product listings, pricing levels, stock signals, and flags competitive pricing changes against alert thresholds.
+            </p>
+        </div>
+        
+        <form method="POST" action="{% url 'run_agent' %}">
+            {% csrf_token %}
+            <input type="hidden" name="agent_type" value="ECOMMERCE_MONITOR">
+            
+            <div class="form-group">
+                <label class="form-label" for="ecom_sku">Product SKU / Target Store URL</label>
+                <input type="text" class="form-control" id="ecom_sku" name="ecom_sku" required 
+                       placeholder="e.g. iPhone 15 Pro Max 256GB / https://mystore.com/products/iphone15">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="ecom_competitors">Competitor Store URLs (One per line)</label>
+                <textarea class="form-control" id="ecom_competitors" name="ecom_competitors" rows="3" required
+                          placeholder="e.g. https://competitorA.com/iphone-15&#10;https://competitorB.com/phone15"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="ecom_threshold">Price Shift Alert Threshold (%)</label>
+                <input type="number" class="form-control" id="ecom_threshold" name="ecom_threshold" required value="10" min="1" max="100">
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-play"></i> Initialize Agent
+            </button>
+        </form>
+    </div>
+
+    <!-- 6. Job Hunt Agent Form -->
+    <div id="job-form" class="agent-form-container">
+        <div class="agent-banner job">
+            <h3 style="font-weight: 500; font-size: 1.25rem; letter-spacing: -0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-briefcase"></i> Job Hunt Agent Blueprint
+            </h3>
+            <p style="font-size: 0.9rem; opacity: 0.85; line-height: 1.5;">
+                Audits your resume against a target job description, performs gap analysis on skills, suggests adjustments, and drafts a cover letter.
+            </p>
+        </div>
+        
+        <form method="POST" action="{% url 'run_agent' %}">
+            {% csrf_token %}
+            <input type="hidden" name="agent_type" value="JOB_HUNT_AGENT">
+            
+            <div class="form-group">
+                <label class="form-label" for="job_location">Target Role & Preferred Location</label>
+                <input type="text" class="form-control" id="job_location" name="job_location" required 
+                       placeholder="e.g. Senior Python Developer - Remote / San Francisco">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="job_description">Target Job Description</label>
+                <textarea class="form-control" id="job_description" name="job_description" rows="4" required
+                          placeholder="e.g. We are looking for a Senior Developer with 5+ years of experience in Django, Docker, and PostgreSQL..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="resume_text">Your Resume (Plain Text)</label>
+                <textarea class="form-control" id="resume_text" name="resume_text" rows="5" required
+                          placeholder="e.g. John Doe - Full Stack Developer. Experience: 4 years building Django backends, Docker containers, React apps..."></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-play"></i> Initialize Agent
+            </button>
+        </form>
+    </div>
+
+    <!-- 7. Lead Gen Agent Form -->
+    <div id="lead-form" class="agent-form-container">
+        <div class="agent-banner lead">
+            <h3 style="font-weight: 500; font-size: 1.25rem; letter-spacing: -0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-user-plus"></i> Lead Generation Agent Blueprint
+            </h3>
+            <p style="font-size: 0.9rem; opacity: 0.85; line-height: 1.5;">
+                Identifies prospective target roles, industries, and geographies, performs lookups, and compiles lists of potential targets.
+            </p>
+        </div>
+        
+        <form method="POST" action="{% url 'run_agent' %}">
+            {% csrf_token %}
+            <input type="hidden" name="agent_type" value="LEAD_GEN_AGENT">
+            
+            <div class="form-group">
+                <label class="form-label" for="lead_role">Target Decision Maker Role / Title</label>
+                <input type="text" class="form-control" id="lead_role" name="lead_role" required 
+                       placeholder="e.g. VP of Sales, Head of Marketing">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="lead_industry">Target Industry</label>
+                <input type="text" class="form-control" id="lead_industry" name="lead_industry" required 
+                       placeholder="e.g. FinTech SaaS, E-commerce Brands">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="lead_geography">Geography / Location Focus</label>
+                <input type="text" class="form-control" id="lead_geography" name="lead_geography" required 
+                       placeholder="e.g. United States, United Kingdom, APAC region">
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-play"></i> Initialize Agent
+            </button>
+        </form>
+    </div>
+
+    <!-- 8. Outreach Agent Form -->
+    <div id="outreach-form" class="agent-form-container">
+        <div class="agent-banner outreach">
+            <h3 style="font-weight: 500; font-size: 1.25rem; letter-spacing: -0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-envelope"></i> Outreach Sequence Agent Blueprint
+            </h3>
+            <p style="font-size: 0.9rem; opacity: 0.85; line-height: 1.5;">
+                Synthesizes prospect backgrounds and company context to draft highly personalized, multi-stage cold email sequences.
+            </p>
+        </div>
+        
+        <form method="POST" action="{% url 'run_agent' %}">
+            {% csrf_token %}
+            <input type="hidden" name="agent_type" value="OUTREACH_AGENT">
+            
+            <div class="form-group">
+                <label class="form-label" for="outreach_prospect">Prospect Profile / Name & Title</label>
+                <input type="text" class="form-control" id="outreach_prospect" name="outreach_prospect" required 
+                       placeholder="e.g. Sarah Jenkins - Director of Growth">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="outreach_company">Company Context & News</label>
+                <input type="text" class="form-control" id="outreach_company" name="outreach_company" required 
+                       placeholder="e.g. Acme Corp - recently raised Series A, expanding engineering team">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="outreach_goal">Outreach Goal / Offer</label>
+                <input type="text" class="form-control" id="outreach_goal" name="outreach_goal" required 
+                       placeholder="e.g. Offer a free 15-minute audit of their cloud infrastructure to reduce latency">
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-play"></i> Initialize Agent
+            </button>
+        </form>
+    </div>
+
+    <!-- 9. Real Estate Agent Form -->
+    <div id="estate-form" class="agent-form-container">
+        <div class="agent-banner estate">
+            <h3 style="font-weight: 500; font-size: 1.25rem; letter-spacing: -0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-house"></i> Real Estate Agent Blueprint
+            </h3>
+            <p style="font-size: 0.9rem; opacity: 0.85; line-height: 1.5;">
+                Analyzes local neighborhood data, profiles property valuations, and synthesizes purchase recommendations and negotiation guidelines.
+            </p>
+        </div>
+        
+        <form method="POST" action="{% url 'run_agent' %}">
+            {% csrf_token %}
+            <input type="hidden" name="agent_type" value="REAL_ESTATE_AGENT">
+            
+            <div class="form-group">
+                <label class="form-label" for="prop_location">Target Location / Zip Code</label>
+                <input type="text" class="form-control" id="prop_location" name="prop_location" required 
+                       placeholder="e.g. Austin, Texas (Zip: 78701)">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="prop_type">Property Type</label>
+                <input type="text" class="form-control" id="prop_type" name="prop_type" required 
+                       placeholder="e.g. 3-bedroom Single Family Home, Commercial Warehouse">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="prop_criteria">Budget & Search Criteria</label>
+                <textarea class="form-control" id="prop_criteria" name="prop_criteria" rows="3" required
+                          placeholder="e.g. Budget: $600,000. Must have a large backyard, good school district, and close to public transit."></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-play"></i> Initialize Agent
+            </button>
+        </form>
+    </div>
+
+    <!-- 10. Social Listening Agent Form -->
+    <div id="listening-form" class="agent-form-container">
+        <div class="agent-banner listening">
+            <h3 style="font-weight: 500; font-size: 1.25rem; letter-spacing: -0.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+                <i class="fa-solid fa-ear-listen"></i> Social Listening Agent Blueprint
+            </h3>
+            <p style="font-size: 0.9rem; opacity: 0.85; line-height: 1.5;">
+                Crawls brand mentions, analyzes customer sentiment, compiles complaints/praise, and synthesizes reputation reports.
+            </p>
+        </div>
+        
+        <form method="POST" action="{% url 'run_agent' %}">
+            {% csrf_token %}
+            <input type="hidden" name="agent_type" value="SOCIAL_LISTENING_AGENT">
+            
+            <div class="form-group">
+                <label class="form-label" for="listen_brand">Brand / Product Name</label>
+                <input type="text" class="form-control" id="listen_brand" name="listen_brand" required 
+                       placeholder="e.g. Tesla Cybertruck, Nvidia NIM">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="listen_keywords">Keywords to Track (comma-separated)</label>
+                <input type="text" class="form-control" id="listen_keywords" name="listen_keywords" required 
+                       placeholder="e.g. cybertruck rust, cybertruck range, cybertruck quality issues">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="listen_platform">Target Platforms Focus</label>
+                <input type="text" class="form-control" id="listen_platform" name="listen_platform" required 
+                       placeholder="e.g. Reddit, Twitter, HackerNews, Trustpilot">
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-play"></i> Initialize Agent
+            </button>
+        </form>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function switchTab(event, type) {
+        // Toggle Active Button
+        const buttons = document.querySelectorAll('.tab-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+
+        // Toggle Active Form
+        const forms = document.querySelectorAll('.agent-form-container');
+        forms.forEach(form => form.classList.remove('active'));
+
+        const targetForm = document.getElementById(type + '-form');
+        if (targetForm) {
+            targetForm.classList.add('active');
+        }
+    }
+</script>
+{% endblock %}

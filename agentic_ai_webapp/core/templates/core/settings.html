@@ -1,0 +1,73 @@
+{% extends "core/base.html" %}
+
+{% block title %}Settings | Agentic NIM Portal{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">API Settings</h1>
+    <p class="page-desc">Configure your NVIDIA NIM server details, model identifiers, and search options. Settings are stored locally in the database.</p>
+</div>
+
+<div class="glass-card">
+    <h3 style="font-weight: 500; font-size: 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; letter-spacing: -0.5px;">
+        <i class="fa-solid fa-server" style="color: var(--brand-pink);"></i>
+        NVIDIA NIM Inference Configuration
+    </h3>
+
+    <form method="POST" action="{% url 'settings' %}">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label class="form-label" for="nim_api_key">NVIDIA NIM API Key</label>
+            <input type="password" class="form-control" id="nim_api_key" name="nim_api_key" value="{{ settings.nim_api_key }}" placeholder="nvapi-...">
+            <span class="form-help">Enter your NVIDIA Developer/NIM API key. Leave blank to run the app in simulated demo sandbox mode.</span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="nim_base_url">NVIDIA NIM Base URL</label>
+            <input type="text" class="form-control" id="nim_base_url" name="nim_base_url" value="{{ settings.nim_base_url }}" required>
+            <span class="form-help">The endpoint route. For NVIDIA Hosted API, use <code>https://integrate.api.nvidia.com/v1</code>. For local NIM containers, use <code>http://localhost:8000/v1</code>.</span>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="nim_model_name">NVIDIA NIM Model Name</label>
+            <input type="text" class="form-control" id="nim_model_name" name="nim_model_name" value="{{ settings.nim_model_name }}" required>
+            <span class="form-help">The target model ID, e.g. <code>meta/llama-3.1-8b-instruct</code>, <code>meta/llama3-70b-instruct</code>, or your locally hosted NIM model name.</span>
+        </div>
+
+        <h3 style="font-weight: 500; font-size: 1.25rem; margin-top: 2.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--border-color); padding-top: 2rem; letter-spacing: -0.5px;">
+            <i class="fa-solid fa-globe" style="color: var(--brand-mint);"></i>
+            Web Search Integration (Optional)
+        </h3>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem; line-height: 1.5;">
+            By default, if search credentials below are empty, the agent engine will run a keyless DuckDuckGo search scraper. Enter keys here to utilize structured API crawlers.
+        </p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group" style="grid-column: span 2;">
+                <label class="form-label" for="tavily_api_key">Tavily API Key</label>
+                <input type="password" class="form-control" id="tavily_api_key" name="tavily_api_key" value="{{ settings.tavily_api_key }}" placeholder="tvly-...">
+                <span class="form-help">Tavily search API provides agent-optimized research indexing.</span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="google_search_key">Google Search API Key</label>
+                <input type="password" class="form-control" id="google_search_key" name="google_search_key" value="{{ settings.google_search_key }}">
+                <span class="form-help">Custom Search JSON API key.</span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="google_cse_id">Google Custom Search Engine ID (CX)</label>
+                <input type="text" class="form-control" id="google_cse_id" name="google_cse_id" value="{{ settings.google_cse_id }}">
+                <span class="form-help">The search engine ID associated with your Google Developer Console account.</span>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-floppy-disk"></i> Save Configuration
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

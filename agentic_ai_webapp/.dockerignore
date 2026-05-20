@@ -1,0 +1,30 @@
+# Virtual environments
+venv/
+.venv/
+env/
+.env
+
+# Local database and cache
+*.sqlite3
+db.sqlite3
+data/
+staticfiles/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Git version control
+.git/
+.gitignore
+
+# IDE config files
+.idea/
+.vscode/
+
+# Project metadata/scratches
+.gemini/
+scratch/
+test_*.py
+check_path.py
